@@ -55,6 +55,7 @@
 ;;; Code:
 
 (require 'cl-lib)
+(require 'json)
 (require 'project)
 (require 'transient)
 
