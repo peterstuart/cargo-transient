@@ -213,6 +213,15 @@ and CRATE-MANIFEST for `cargo locate-project'."
       (should (equal (cargo-transient--args 'cargo-transient--prefix-run)
                      '("--release" "--" "a" "b"))))))
 
+(ert-deftest cargo-transient-tests-shell-quoting ()
+  "The directory and arguments are quoted for the shell."
+  (let ((default-directory "/my project/"))
+    (cargo-transient-tests--with-mocked-cargo
+        "/my project/Cargo.toml\n" "/my project/Cargo.toml\n"
+      (cargo-transient--exec "run" '("--" "a b; c" "$HOME"))
+      (should (equal cargo-transient-tests--last-command
+                     "(cd /my\\ project/ && cargo run -- a\\ b\\;\\ c \\$HOME)")))))
+
 (provide 'cargo-transient-tests)
 
 ;;; cargo-transient-tests.el ends here
