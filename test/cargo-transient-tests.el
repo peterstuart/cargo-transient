@@ -9,6 +9,7 @@
 (require 'cl-lib)
 (require 'compile)
 (require 'ert)
+(require 'ert-x)
 (require 'json)
 (require 'transient)
 (require 'cargo-transient)
@@ -273,6 +274,17 @@ and CRATE-MANIFEST for `cargo locate-project'."
                (lambda (&rest _) '(transient . "/work/my-project/"))))
       (should (equal (cargo-transient-project-prefixed-buffer-name "Compilation")
                      "*my-project-compilation*")))))
+
+(ert-deftest cargo-transient-tests-choices-without-metadata ()
+  "If Cargo fails, there are no choices and the error is only a message."
+  (dolist (output '("" "error: could not find `Cargo.toml'"))
+    (cl-letf (((symbol-function 'shell-command-to-string) (lambda (_) output)))
+      (ert-with-message-capture messages
+        (should-not (cargo-transient--target-choices "bin"))
+        (should (string-match-p "Error reading targets" messages)))
+      (ert-with-message-capture messages
+        (should-not (cargo-transient--feature-choices))
+        (should (string-match-p "Error reading features" messages))))))
 
 (provide 'cargo-transient-tests)
 
