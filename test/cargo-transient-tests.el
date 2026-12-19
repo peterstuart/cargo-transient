@@ -25,7 +25,8 @@
 WORKSPACE-MANIFEST is returned for `cargo locate-project --workspace'
 and CRATE-MANIFEST for `cargo locate-project'."
   (declare (indent 2))
-  `(let ((cargo-transient-tests--last-command nil)
+  `(let ((cargo-transient-cargo-path "cargo")
+         (cargo-transient-tests--last-command nil)
          (cargo-transient-tests--last-directory nil))
      (cl-letf (((symbol-function 'shell-command-to-string)
                 (lambda (command)
@@ -40,10 +41,25 @@ and CRATE-MANIFEST for `cargo locate-project'."
                         cargo-transient-tests--last-directory default-directory))))
        ,@body)))
 
+(defmacro cargo-transient-tests--with-saved-arguments (prefix arguments &rest body)
+  "Run BODY as if ARGUMENTS, a list, were saved for the transient PREFIX.
+Ignore any arguments and levels which were set or saved by the user."
+  (declare (indent 2) (debug t))
+  (macroexp-let2* nil ((prefix prefix) (arguments arguments))
+    `(let ((transient-current-command nil)
+           (transient-values (and ,arguments (list (cons ,prefix ,arguments))))
+           (transient-levels nil)
+           (transient-default-level 4))
+       (cl-letf (((get ,prefix 'transient--prefix)
+                  (clone (get ,prefix 'transient--prefix))))
+         ;; Transient stores arguments set during this session here.
+         (slot-makeunbound (get ,prefix 'transient--prefix) 'value)
+         ,@body))))
+
 (ert-deftest cargo-transient-tests-saved-test-arguments ()
   "Saved flags for `cargo test' aren't also used as the test name."
   (dolist (args '(("--offline") ("--offline" "some_test") ("some_test")))
-    (let ((transient-values `((cargo-transient--prefix-test ,@args))))
+    (cargo-transient-tests--with-saved-arguments 'cargo-transient--prefix-test args
       ;; The order depends on the version of transient.
       (should (equal (sort (flatten-list (transient-args 'cargo-transient--prefix-test))
                            #'string<)
@@ -93,15 +109,14 @@ and CRATE-MANIFEST for `cargo locate-project'."
                    (cargo-transient-doc-open cargo-transient--prefix-doc "doc --open")
                    (cargo-transient-run cargo-transient--prefix-run "run")
                    (cargo-transient-test cargo-transient--prefix-test "test")))
-    (let ((default-directory "/project/")
-          (transient-current-command nil))
+    (let ((default-directory "/project/"))
       (cargo-transient-tests--with-mocked-cargo
           "/project/Cargo.toml\n" "/project/Cargo.toml\n"
-        (let ((transient-values nil))
+        (cargo-transient-tests--with-saved-arguments prefix nil
           (call-interactively command)
           (should (equal cargo-transient-tests--last-command
                          (format "(cd /project/ && cargo %s )" cargo-command))))
-        (let ((transient-values `((,prefix "--offline"))))
+        (cargo-transient-tests--with-saved-arguments prefix '("--offline")
           (call-interactively command)
           (should (equal cargo-transient-tests--last-command
                          (format "(cd /project/ && cargo %s --offline)"
@@ -311,12 +326,12 @@ and CRATE-MANIFEST for `cargo locate-project'."
 
 (ert-deftest cargo-transient-tests-run-saved-arguments ()
   "Saved arguments for the program are passed to it after `--'."
-  (let ((default-directory "/project/")
-        (transient-current-command nil)
-        (transient-values '((cargo-transient--prefix-run "--release" ("--" "a" "b c")))))
+  (let ((default-directory "/project/"))
     (cargo-transient-tests--with-mocked-cargo
         "/project/Cargo.toml\n" "/project/Cargo.toml\n"
-      (call-interactively #'cargo-transient-run)
+      (cargo-transient-tests--with-saved-arguments
+          'cargo-transient--prefix-run '("--release" ("--" "a" "b c"))
+        (call-interactively #'cargo-transient-run))
       (should (equal cargo-transient-tests--last-command
                      "(cd /project/ && cargo run --release -- a b\\ c)")))))
 
