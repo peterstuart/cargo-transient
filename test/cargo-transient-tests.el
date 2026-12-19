@@ -7,6 +7,7 @@
 ;;; Code:
 
 (require 'cl-lib)
+(require 'compile)
 (require 'ert)
 (require 'json)
 (require 'transient)
@@ -247,6 +248,31 @@ and CRATE-MANIFEST for `cargo locate-project'."
                   (should (commandp (oref suffix command))))
                 (push key keys))))
           (should keys))))))
+
+(ert-deftest cargo-transient-tests-compilation-buffer-name ()
+  "The package's buffer name function takes precedence over the global one."
+  (let ((default-directory "/project/")
+        (compilation-buffer-name-function #'ignore)
+        (name-function nil))
+    (cargo-transient-tests--with-mocked-cargo
+        "/project/Cargo.toml\n" "/project/Cargo.toml\n"
+      (cl-letf (((symbol-function 'compile)
+                 (lambda (&rest _)
+                   (setq name-function compilation-buffer-name-function))))
+        (let ((cargo-transient-compilation-buffer-name-function nil))
+          (cargo-transient--exec "build")
+          (should (eq name-function #'ignore)))
+        (let ((cargo-transient-compilation-buffer-name-function #'identity))
+          (cargo-transient--exec "build")
+          (should (eq name-function #'identity)))))))
+
+(ert-deftest cargo-transient-tests-project-prefixed-buffer-name ()
+  "Buffer names are prefixed with the project's name, even in a subdirectory."
+  (let ((default-directory "/work/my-project/src/"))
+    (cl-letf (((symbol-function 'project-current)
+               (lambda (&rest _) '(transient . "/work/my-project/"))))
+      (should (equal (cargo-transient-project-prefixed-buffer-name "Compilation")
+                     "*my-project-compilation*")))))
 
 (provide 'cargo-transient-tests)
 
