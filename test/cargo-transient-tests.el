@@ -368,6 +368,17 @@ Ignore any arguments and levels which were set or saved by the user."
       (should (equal cargo-transient-tests--last-command
                      "(cd /project/ && cargo build --release)")))))
 
+(ert-deftest cargo-transient-tests-test-saved-nocapture ()
+  "Saved arguments for the test binary are passed to it after `--'."
+  (let ((default-directory "/project/"))
+    (cargo-transient-tests--with-mocked-cargo
+        "/project/Cargo.toml\n" "/project/Cargo.toml\n"
+      (cargo-transient-tests--with-saved-arguments
+          'cargo-transient--prefix-test '("--nocapture" "--release")
+        (call-interactively #'cargo-transient-test))
+      (should (equal cargo-transient-tests--last-command
+                     "(cd /project/ && cargo test --release -- --nocapture)")))))
+
 (provide 'cargo-transient-tests)
 
 ;;; cargo-transient-tests.el ends here
