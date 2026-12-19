@@ -151,6 +151,7 @@ restoring a saved value, so only match those that aren't flags.")
   ["Actions"
    ("b" "Build" cargo-transient-build)])
 
+;;;###autoload
 (defun cargo-transient-build (&rest args)
   "Run `cargo build' with the provided ARGS."
   (interactive (cargo-transient--args 'cargo-transient--prefix-build))
@@ -179,6 +180,7 @@ restoring a saved value, so only match those that aren't flags.")
   ["Actions"
    ("c" "Check" cargo-transient-check)])
 
+;;;###autoload
 (defun cargo-transient-check (&rest args)
   "Run `cargo check' with the provided ARGS."
   (interactive (cargo-transient--args 'cargo-transient--prefix-check))
@@ -199,6 +201,7 @@ restoring a saved value, so only match those that aren't flags.")
   ["Actions"
    ("k" "Clean" cargo-transient-clean)])
 
+;;;###autoload
 (defun cargo-transient-clean (&rest args)
   "Run `cargo clean' with the provided ARGS."
   (interactive (cargo-transient--args 'cargo-transient--prefix-clean))
@@ -232,16 +235,19 @@ restoring a saved value, so only match those that aren't flags.")
    ("f" "Fix" cargo-transient-clippy-fix)
    ("F" "Fix all" cargo-transient-clippy-fix-all)])
 
+;;;###autoload
 (defun cargo-transient-clippy (&rest args)
   "Run `cargo clippy' with the provided ARGS."
   (interactive (cargo-transient--args 'cargo-transient--prefix-clippy))
   (cargo-transient--exec "clippy" args))
 
+;;;###autoload
 (defun cargo-transient-clippy-fix (&rest args)
   "Automatically apply lint suggestions, with the provided ARGS."
   (interactive (cargo-transient--args 'cargo-transient--prefix-clippy))
   (cargo-transient--exec "clippy --fix" args))
 
+;;;###autoload
 (defun cargo-transient-clippy-fix-all (&rest args)
   "Automatically apply lint suggestions, with the provided ARGS.
 Ignores dirty or staged status."
@@ -276,16 +282,19 @@ Ignores dirty or staged status."
    ("d" "Doc" cargo-transient-doc)
    ("o" "Open" cargo-transient-doc-open)])
 
+;;;###autoload
 (defun cargo-transient-doc (&rest args)
   "Run `cargo doc' with the provided ARGS."
   (interactive (cargo-transient--args 'cargo-transient--prefix-doc))
   (cargo-transient--exec "doc" args))
 
+;;;###autoload
 (defun cargo-transient-doc-open (&rest args)
   "Open the docs in a browser after building them with the provided ARGS."
   (interactive (cargo-transient--args 'cargo-transient--prefix-doc))
   (cargo-transient--exec "doc --open" args))
 
+;;;###autoload
 (defun cargo-transient-fmt ()
   "Run `cargo fmt' from the current crate's root.
 `cargo fmt' selects formatting targets relative to the current
@@ -315,6 +324,7 @@ multi-crate workspace can fail with \"Failed to find targets\"."
   ["Actions"
    ("r" "Run" cargo-transient-run)])
 
+;;;###autoload
 (defun cargo-transient-run (&rest args)
   "Run `cargo run' with the provided ARGS."
   (interactive (cargo-transient--args 'cargo-transient--prefix-run))
@@ -354,6 +364,7 @@ multi-crate workspace can fail with \"Failed to find targets\"."
   ["Actions"
    ("t" "Test" cargo-transient-test)])
 
+;;;###autoload
 (defun cargo-transient-test (&rest args)
   "Run `cargo test' with the provided ARGS."
   (interactive (cargo-transient--args 'cargo-transient--prefix-test))
@@ -365,6 +376,7 @@ multi-crate workspace can fail with \"Failed to find targets\"."
   :key "-n"
   :argument "")
 
+;;;###autoload
 (defun cargo-transient-command ()
   "Run a cargo command."
   (interactive)
