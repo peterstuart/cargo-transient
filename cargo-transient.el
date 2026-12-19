@@ -548,7 +548,11 @@ saved or default arguments for PREFIX."
 
 (defun cargo-transient--metadata ()
   "Run `cargo metadata' and return the parsed JSON as an alist."
-  (json-read-from-string (shell-command-to-string (format "%s metadata --no-deps --format-version 1" cargo-transient-cargo-path))))
+  (json-read-from-string (shell-command-to-string
+                          ;; Discard stderr, since any warnings would
+                          ;; make the JSON invalid.
+                          (format "%s metadata --no-deps --format-version 1 2>/dev/null"
+                                  cargo-transient-cargo-path))))
 
 (defun cargo-transient--packages-from-metadata (metadata)
   "Return the packages from the given METADATA."
