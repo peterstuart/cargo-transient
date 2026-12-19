@@ -25,21 +25,23 @@
 WORKSPACE-MANIFEST is returned for `cargo locate-project --workspace'
 and CRATE-MANIFEST for `cargo locate-project'."
   (declare (indent 2) (debug t))
-  `(let ((cargo-transient-cargo-path "cargo")
-         (cargo-transient-tests--last-command nil)
-         (cargo-transient-tests--last-directory nil))
-     (cl-letf (((symbol-function 'shell-command-to-string)
-                (lambda (command)
-                  (cond ((string-match-p "locate-project --workspace" command)
-                         ,workspace-manifest)
-                        ((string-match-p "locate-project" command)
-                         ,crate-manifest)
-                        (t ""))))
-               ((symbol-function 'compile)
-                (lambda (command &rest _)
-                  (setq cargo-transient-tests--last-command command
-                        cargo-transient-tests--last-directory default-directory))))
-       ,@body)))
+  (macroexp-let2* nil ((workspace-manifest workspace-manifest)
+                       (crate-manifest crate-manifest))
+    `(let ((cargo-transient-cargo-path "cargo")
+           (cargo-transient-tests--last-command nil)
+           (cargo-transient-tests--last-directory nil))
+       (cl-letf (((symbol-function 'shell-command-to-string)
+                  (lambda (command)
+                    (cond ((string-match-p "locate-project --workspace" command)
+                           ,workspace-manifest)
+                          ((string-match-p "locate-project" command)
+                           ,crate-manifest)
+                          (t ""))))
+                 ((symbol-function 'compile)
+                  (lambda (command &rest _)
+                    (setq cargo-transient-tests--last-command command
+                          cargo-transient-tests--last-directory default-directory))))
+         ,@body))))
 
 (defmacro cargo-transient-tests--with-saved-arguments (prefix arguments &rest body)
   "Run BODY as if ARGUMENTS, a list, were saved for the transient PREFIX.
