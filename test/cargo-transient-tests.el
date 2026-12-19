@@ -286,6 +286,17 @@ and CRATE-MANIFEST for `cargo locate-project'."
         (should-not (cargo-transient--feature-choices))
         (should (string-match-p "Error reading features" messages))))))
 
+(ert-deftest cargo-transient-tests-run-saved-arguments ()
+  "Saved arguments for the program are passed to it after `--'."
+  (let ((default-directory "/project/")
+        (transient-current-command nil)
+        (transient-values '((cargo-transient--prefix-run "--release" ("--" "a" "b c")))))
+    (cargo-transient-tests--with-mocked-cargo
+        "/project/Cargo.toml\n" "/project/Cargo.toml\n"
+      (call-interactively #'cargo-transient-run)
+      (should (equal cargo-transient-tests--last-command
+                     "(cd /project/ && cargo run --release -- a b\\ c)")))))
+
 (provide 'cargo-transient-tests)
 
 ;;; cargo-transient-tests.el ends here
