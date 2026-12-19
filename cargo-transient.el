@@ -492,7 +492,7 @@ multi-crate workspace can fail with \"Failed to find targets\"."
   '("--nocapture")
   "Arguments that must appear after a trailing `--' in cargo's arguments.")
 
-(defun cargo-transient--is-post-arg (arg)
+(defun cargo-transient--post-arg-p (arg)
   "Return non-nil if ARG must appear after a trailing `--' argument."
   (member arg cargo-transient--post-args))
 
@@ -504,8 +504,8 @@ If rearranging is necessary and ARGS does not already contain
 left in place."
   (let* ((trailing  (member "--" args))
          (leading   (butlast args (length trailing)))
-         (pre-args  (cl-remove-if #'cargo-transient--is-post-arg leading))
-         (post-args (cl-remove-if-not #'cargo-transient--is-post-arg leading)))
+         (pre-args  (cl-remove-if #'cargo-transient--post-arg-p leading))
+         (post-args (cl-remove-if-not #'cargo-transient--post-arg-p leading)))
     (if (null post-args)
         args
       (append pre-args '("--") post-args (cdr trailing)))))
@@ -600,8 +600,8 @@ saved or default arguments for PREFIX."
   "Return the targets from the given PACKAGE."
   (append (cdr (assoc 'targets package)) nil))
 
-(defun cargo-transient--target-is-kind (target kind)
-  "Return t if TARGET is a target of KIND, e.g. \"bin\"."
+(defun cargo-transient--target-kind-p (target kind)
+  "Return non-nil if TARGET is a target of KIND, e.g. \"bin\"."
   (equal (cdr (assoc 'kind target)) (vector kind)))
 
 (defun cargo-transient--target-name (target)
@@ -615,7 +615,7 @@ KIND is a string, e.g. \"bin\", \"example\" or \"test\"."
       (let* ((metadata (cargo-transient--metadata))
              (packages (cargo-transient--packages-from-metadata metadata))
              (targets  (cl-remove-if-not
-                        (lambda (target) (cargo-transient--target-is-kind target kind))
+                        (lambda (target) (cargo-transient--target-kind-p target kind))
                         (mapcan #'cargo-transient--targets-from-package packages)))
              (names    (mapcar #'cargo-transient--target-name targets)))
         (sort (delete-dups names) #'string<))
