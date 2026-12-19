@@ -8,6 +8,7 @@
 
 (require 'cl-lib)
 (require 'ert)
+(require 'transient)
 (require 'cargo-transient)
 
 (defvar cargo-transient-tests--last-command nil
@@ -35,6 +36,15 @@ and CRATE-MANIFEST for `cargo locate-project'."
                   (setq cargo-transient-tests--last-command command
                         cargo-transient-tests--last-directory default-directory))))
        ,@body)))
+
+(ert-deftest cargo-transient-tests-saved-test-arguments ()
+  "Saved flags for `cargo test' aren't also used as the test name."
+  (dolist (args '(("--offline") ("--offline" "some_test") ("some_test")))
+    (let ((transient-values `((cargo-transient--prefix-test ,@args))))
+      ;; The order depends on the version of transient.
+      (should (equal (sort (flatten-list (transient-args 'cargo-transient--prefix-test))
+                           #'string<)
+                     args)))))
 
 (ert-deftest cargo-transient-tests-fmt-runs-from-crate-root ()
   "Formatting from a crate's src directory uses the crate root as cwd."
