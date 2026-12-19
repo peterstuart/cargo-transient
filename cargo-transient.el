@@ -7,6 +7,7 @@
 ;; Created: 6 Jun 2022
 ;; URL: https://github.com/peterstuart/cargo-transient
 ;; Version: 0.1.0
+;; Keywords: tools, languages
 ;; Package-Requires: ((emacs "28.1"))
 
 ;; This program is free software; you can redistribute it and/or
