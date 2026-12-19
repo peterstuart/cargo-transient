@@ -585,7 +585,7 @@ saved or default arguments for PREFIX."
              (packages    (cargo-transient--packages-from-metadata metadata))
              (targets     (mapcan #'cargo-transient--targets-from-package packages))
              (bin-targets (seq-filter #'cargo-transient--target-is-bin targets)))
-        (sort (mapcar #'cargo-transient--target-name bin-targets) #'string<))
+        (sort (delete-dups (mapcar #'cargo-transient--target-name bin-targets)) #'string<))
     (error
      (message "Error reading targets from metadata: %s" err)
      '())))
@@ -601,7 +601,7 @@ saved or default arguments for PREFIX."
       (let* ((metadata (cargo-transient--metadata))
              (packages (cargo-transient--packages-from-metadata metadata))
              (features (mapcan #'cargo-transient--features-from-package packages)))
-        (sort features #'string<))
+        (sort (delete-dups features) #'string<))
     (error
      (message "Error reading features from metadata: %s" err)
      '())))
