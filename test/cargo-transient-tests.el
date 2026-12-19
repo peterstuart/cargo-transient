@@ -222,6 +222,32 @@ and CRATE-MANIFEST for `cargo locate-project'."
       (should (equal cargo-transient-tests--last-command
                      "(cd /my\\ project/ && cargo run -- a\\ b\\;\\ c \\$HOME)")))))
 
+(ert-deftest cargo-transient-tests-menus ()
+  "Every menu has unique keys and only refers to commands which exist."
+  (let ((transient-levels nil)
+        (prefixes nil))
+    (mapatoms (lambda (symbol)
+                (when (and (string-prefix-p "cargo-transient" (symbol-name symbol))
+                           (fboundp symbol)
+                           (get symbol 'transient--prefix))
+                  (push symbol prefixes))))
+    (should (memq 'cargo-transient prefixes))
+    (should (memq 'cargo-transient--prefix-build prefixes))
+    (dolist (prefix prefixes)
+      (ert-info ((symbol-name prefix) :prefix "Menu: ")
+        (let ((keys nil))
+          (dolist (suffix (transient-suffixes prefix))
+            (let ((key (oref suffix key)))
+              ;; Transient's own commands use keys like "C-x s".
+              (unless (string-prefix-p "C-" key)
+                (should-not (member key keys))
+                ;; Transient provides the commands for inline arguments,
+                ;; which aren't functions in Emacs 28.
+                (unless (cl-typep suffix 'transient-infix)
+                  (should (commandp (oref suffix command))))
+                (push key keys))))
+          (should keys))))))
+
 (provide 'cargo-transient-tests)
 
 ;;; cargo-transient-tests.el ends here
