@@ -352,6 +352,22 @@ Ignore any arguments and levels which were set or saved by the user."
       (should (equal cargo-transient-tests--last-command
                      "(cd /project/ && cargo run --release -- a b\\ c)")))))
 
+(ert-deftest cargo-transient-tests-commands-inside-transient ()
+  "Commands called from a transient use its current arguments."
+  (let ((default-directory "/project/")
+        (suffixes (cargo-transient-tests--with-saved-arguments
+                      'cargo-transient--prefix-build '("--release")
+                    (transient-suffixes 'cargo-transient--prefix-build))))
+    (cargo-transient-tests--with-mocked-cargo
+        "/project/Cargo.toml\n" "/project/Cargo.toml\n"
+      (cargo-transient-tests--with-saved-arguments
+          'cargo-transient--prefix-build '("--offline")
+        (let ((transient-current-command 'cargo-transient--prefix-build)
+              (transient-current-suffixes suffixes))
+          (call-interactively #'cargo-transient-build)))
+      (should (equal cargo-transient-tests--last-command
+                     "(cd /project/ && cargo build --release)")))))
+
 (provide 'cargo-transient-tests)
 
 ;;; cargo-transient-tests.el ends here
