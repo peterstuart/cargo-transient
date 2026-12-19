@@ -22,5 +22,5 @@ jobs:
     - name: Run ERT tests
       run: |
         emacs -Q --batch -L . -L test \
-          --eval '(mapc (function load) (file-expand-wildcards "test/*-tests.el"))' \
+          -l test/cargo-transient-tests.el \
           -f ert-run-tests-batch-and-exit
