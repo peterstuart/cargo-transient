@@ -205,6 +205,14 @@ and CRATE-MANIFEST for `cargo locate-project'."
       (should (equal (funcall reader "Arguments: " "a,b" 'history)
                      '("Arguments: " nil nil nil "a,b" history))))))
 
+(ert-deftest cargo-transient-tests-args-puts-trailing-arguments-last ()
+  "Arguments after `--' come last, whatever order transient returns."
+  (dolist (args '(("--release" ("--" "a" "b"))
+                  (("--" "a" "b") "--release")))
+    (cl-letf (((symbol-function 'transient-args) (lambda (_) args)))
+      (should (equal (cargo-transient--args 'cargo-transient--prefix-run)
+                     '("--release" "--" "a" "b"))))))
+
 (provide 'cargo-transient-tests)
 
 ;;; cargo-transient-tests.el ends here

@@ -534,7 +534,13 @@ Falls back to `default-directory' if it cannot be determined."
   "Return a list of arguments for the transient command PREFIX.
 If the current command wasn't invoked from PREFIX, return the set,
 saved or default arguments for PREFIX."
-  (cargo-transient--rearrange-args (flatten-list (transient-args prefix))))
+  (let* ((args     (transient-args prefix))
+         ;; Any arguments following `--' are in a list beginning with
+         ;; it.  That needs to be last, but the order of the arguments
+         ;; depends on the version of transient.
+         (trailing (assoc "--" args))
+         (leading  (flatten-list (remq trailing args))))
+    (cargo-transient--rearrange-args (append leading trailing))))
 
 (defun cargo-transient--exec (command &optional args)
   "Run `cargo COMMAND ARGS'."
