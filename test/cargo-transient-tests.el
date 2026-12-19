@@ -2,7 +2,7 @@
 
 ;;; Commentary:
 
-;; Unit tests for cargo-transient's command generation.
+;; Unit tests for cargo-transient's command generation and completion.
 
 ;;; Code:
 
@@ -140,6 +140,25 @@ and CRATE-MANIFEST for `cargo locate-project'."
                    (("--nocapture" "--release" "--" "a")
                     ("--release" "--" "--nocapture" "a"))))
     (should (equal (cargo-transient--rearrange-args args) expected))))
+
+(defconst cargo-transient-tests--metadata-json
+  "{\"packages\": [
+     {\"features\": {\"serde\": [], \"default\": [\"serde\"]},
+      \"targets\": [{\"kind\": [\"lib\"], \"name\": \"a\"},
+                  {\"kind\": [\"bin\"], \"name\": \"zeta\"},
+                  {\"kind\": [\"example\"], \"name\": \"demo\"},
+                  {\"kind\": [\"test\"], \"name\": \"integration\"}]},
+     {\"features\": {\"serde\": [], \"async\": []},
+      \"targets\": [{\"kind\": [\"bin\"], \"name\": \"alpha\"},
+                  {\"kind\": [\"test\"], \"name\": \"integration\"}]}]}"
+  "Sample `cargo metadata' output for a workspace with two packages.")
+
+(ert-deftest cargo-transient-tests-feature-choices ()
+  "Features shared by several packages are only listed once."
+  (cl-letf (((symbol-function 'shell-command-to-string)
+             (lambda (_) cargo-transient-tests--metadata-json)))
+    (should (equal (cargo-transient--feature-choices)
+                   '("async" "default" "serde")))))
 
 (provide 'cargo-transient-tests)
 
