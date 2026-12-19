@@ -115,6 +115,20 @@ and CRATE-MANIFEST for `cargo locate-project'."
         (should (equal (cargo-transient--metadata) '((packages . []))))
       (delete-file script))))
 
+(ert-deftest cargo-transient-tests-remote-directory ()
+  "In a remote directory, compile on the remote host with local paths."
+  (let ((default-directory "/ssh:host:/project/crates/engine/src/"))
+    (cargo-transient-tests--with-mocked-cargo
+        "/project/Cargo.toml\n" "/project/crates/engine/Cargo.toml\n"
+      (cargo-transient--exec "build")
+      (should (equal cargo-transient-tests--last-command
+                     "(cd /project/crates/engine/src/ && cargo build )"))
+      (should (equal cargo-transient-tests--last-directory "/ssh:host:/project/"))
+      (cargo-transient-fmt)
+      (should (equal cargo-transient-tests--last-command
+                     "(cd /project/crates/engine/ && cargo fmt )"))
+      (should (equal cargo-transient-tests--last-directory "/ssh:host:/project/")))))
+
 (provide 'cargo-transient-tests)
 
 ;;; cargo-transient-tests.el ends here

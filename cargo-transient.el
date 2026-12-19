@@ -493,13 +493,17 @@ arguments."
 (defun cargo-transient--locate-project (&optional workspace)
   "Return the path to the nearest Cargo.toml from `default-directory'.
 If WORKSPACE is non-nil, return the workspace's Cargo.toml instead.
+If `default-directory' is remote, the returned path is too.
 Return nil if Cargo cannot locate a manifest."
   (let ((output (string-trim
                  (shell-command-to-string
                   (format "%s locate-project %s--message-format=plain 2>/dev/null"
                           cargo-transient-cargo-path
                           (if workspace "--workspace " ""))))))
-    (unless (string-empty-p output) output)))
+    (unless (string-empty-p output)
+      ;; Cargo doesn't know about TRAMP, so its output is local to the
+      ;; host it ran on.
+      (concat (file-remote-p default-directory) output))))
 
 (defun cargo-transient--workspace-root ()
   "Return the workspace root directory for the project at `default-directory'.
@@ -534,7 +538,8 @@ saved or default arguments for PREFIX."
          ;; of the current buffer (it looks for "cd" at the beginning
          ;; of the command).
          (command           (format "(cd %s && %s %s %s)"
-                                    (shell-quote-argument (expand-file-name cwd))
+                                    (shell-quote-argument
+                                     (file-local-name (expand-file-name cwd)))
                                     cargo-transient-cargo-path
                                     command
                                     cargo-args))
