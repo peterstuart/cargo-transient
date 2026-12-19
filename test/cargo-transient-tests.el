@@ -118,6 +118,21 @@ and CRATE-MANIFEST for `cargo locate-project'."
         (should (equal (cargo-transient--metadata) '((packages . []))))
       (delete-file script))))
 
+(ert-deftest cargo-transient-tests-null-device ()
+  "Cargo's stderr is discarded using the system's null device."
+  (let ((default-directory "/project/")
+        (null-device "NUL")
+        (commands nil))
+    (cl-letf (((symbol-function 'shell-command-to-string)
+               (lambda (command)
+                 (push command commands)
+                 "{}")))
+      (cargo-transient--locate-project)
+      (cargo-transient--metadata))
+    (should (= (length commands) 2))
+    (dolist (command commands)
+      (should (string-suffix-p " 2>NUL" command)))))
+
 (ert-deftest cargo-transient-tests-remote-directory ()
   "In a remote directory, compile on the remote host with local paths."
   (let ((default-directory "/ssh:host:/project/crates/engine/src/"))

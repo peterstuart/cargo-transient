@@ -507,9 +507,10 @@ If `default-directory' is remote, the returned path is too.
 Return nil if Cargo cannot locate a manifest."
   (let ((output (string-trim
                  (shell-command-to-string
-                  (format "%s locate-project %s--message-format=plain 2>/dev/null"
+                  (format "%s locate-project %s--message-format=plain 2>%s"
                           cargo-transient-cargo-path
-                          (if workspace "--workspace " ""))))))
+                          (if workspace "--workspace " "")
+                          (null-device))))))
     (unless (string-empty-p output)
       ;; Cargo doesn't know about TRAMP, so its output is local to the
       ;; host it ran on.
@@ -577,8 +578,9 @@ saved or default arguments for PREFIX."
     (json-read-from-string
      (shell-command-to-string
       ;; Discard stderr, since any warnings would make the JSON invalid.
-      (format "%s metadata --no-deps --format-version 1 2>/dev/null"
-              cargo-transient-cargo-path)))))
+      (format "%s metadata --no-deps --format-version 1 2>%s"
+              cargo-transient-cargo-path
+              (null-device))))))
 
 (defun cargo-transient--packages-from-metadata (metadata)
   "Return the packages from the given METADATA."
