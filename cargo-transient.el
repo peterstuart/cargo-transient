@@ -480,15 +480,18 @@ multi-crate workspace can fail with \"Failed to find targets\"."
   (member arg cargo-transient--post-args))
 
 (defun cargo-transient--rearrange-args (args)
-  "Rearrange ARGS so that any that must trail `--' come last.
+  "Rearrange ARGS so that any that must trail `--' come after it.
 
-If rearranging is necessary, `--' will be added to the list of
-arguments."
-  (let* ((pre-args  (cl-remove-if #'cargo-transient--is-post-arg args))
-         (post-args (cl-remove-if-not #'cargo-transient--is-post-arg args)))
-    (if (= (length post-args) 0)
-        pre-args
-      (append pre-args '("--") post-args))))
+If rearranging is necessary and ARGS does not already contain
+`--', it will be added.  Arguments which already follow a `--' are
+left in place."
+  (let* ((trailing  (member "--" args))
+         (leading   (butlast args (length trailing)))
+         (pre-args  (cl-remove-if #'cargo-transient--is-post-arg leading))
+         (post-args (cl-remove-if-not #'cargo-transient--is-post-arg leading)))
+    (if (null post-args)
+        args
+      (append pre-args '("--") post-args (cdr trailing)))))
 
 (defun cargo-transient--locate-project (&optional workspace)
   "Return the path to the nearest Cargo.toml from `default-directory'.

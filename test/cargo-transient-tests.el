@@ -129,6 +129,18 @@ and CRATE-MANIFEST for `cargo locate-project'."
                      "(cd /project/crates/engine/ && cargo fmt )"))
       (should (equal cargo-transient-tests--last-directory "/ssh:host:/project/")))))
 
+(ert-deftest cargo-transient-tests-rearrange-args ()
+  "Only arguments before an existing `--' are rearranged."
+  (pcase-dolist (`(,args ,expected)
+                 '((() ())
+                   (("--release") ("--release"))
+                   (("--nocapture" "--release") ("--release" "--" "--nocapture"))
+                   (("--release" "--" "a" "--nocapture")
+                    ("--release" "--" "a" "--nocapture"))
+                   (("--nocapture" "--release" "--" "a")
+                    ("--release" "--" "--nocapture" "a"))))
+    (should (equal (cargo-transient--rearrange-args args) expected))))
+
 (provide 'cargo-transient-tests)
 
 ;;; cargo-transient-tests.el ends here
