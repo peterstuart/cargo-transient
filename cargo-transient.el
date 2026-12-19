@@ -103,6 +103,14 @@ function which returns a list of strings."
   (lambda (prompt initial-input history)
     (completing-read-multiple prompt (funcall generate-collection) nil nil initial-input history)))
 
+;; Classes
+
+(defclass cargo-transient--positional-option (transient-option)
+  ((argument-regexp :initform "\\`\\([^-].*\\)"))
+  "An option whose value is passed to cargo without a flag.
+Its `argument' is empty, which would otherwise match every argument when
+restoring a saved value, so only match those that aren't flags.")
+
 ;; Transients
 
 ;;;###autoload (autoload 'cargo-transient "cargo-transient" nil t)
@@ -352,7 +360,7 @@ multi-crate workspace can fail with \"Failed to find targets\"."
 
 (transient-define-argument cargo-transient--arg-test-test-name ()
   :description "Only run tests containing this string in their names"
-  :class 'transient-option
+  :class 'cargo-transient--positional-option
   :key "-n"
   :argument "")
 
