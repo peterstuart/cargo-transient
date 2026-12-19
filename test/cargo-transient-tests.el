@@ -24,7 +24,7 @@
   "Run BODY with Cargo lookups and `compile' stubbed out.
 WORKSPACE-MANIFEST is returned for `cargo locate-project --workspace'
 and CRATE-MANIFEST for `cargo locate-project'."
-  (declare (indent 2))
+  (declare (indent 2) (debug t))
   `(let ((cargo-transient-cargo-path "cargo")
          (cargo-transient-tests--last-command nil)
          (cargo-transient-tests--last-directory nil))
