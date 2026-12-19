@@ -211,8 +211,8 @@ Ignore any arguments and levels which were set or saved by the user."
     (should (equal (cargo-transient--feature-choices)
                    '("async" "default" "serde")))))
 
-(ert-deftest cargo-transient-tests-target-arguments-complete ()
-  "The bin, example and test arguments each offer targets of their own kind."
+(ert-deftest cargo-transient-tests-arguments-complete ()
+  "Arguments which take targets or features offer those of their own kind."
   (cl-letf (((symbol-function 'shell-command-to-string)
              (lambda (_) cargo-transient-tests--metadata-json))
             ((symbol-function 'completing-read-multiple)
@@ -221,7 +221,8 @@ Ignore any arguments and levels which were set or saved by the user."
       (pcase-dolist (`(,argument ,choices)
                      '((cargo-transient--arg-bin ("alpha" "zeta"))
                        (cargo-transient--arg-example ("demo"))
-                       (cargo-transient--arg-test ("integration"))))
+                       (cargo-transient--arg-test ("integration"))
+                       (cargo-transient--arg-features ("async" "default" "serde"))))
         (let ((reader (oref (get argument 'transient--suffix) reader)))
           (should (functionp reader))
           (should (equal (funcall reader "Prompt: " nil nil) choices)))))))
