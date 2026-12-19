@@ -196,6 +196,15 @@ and CRATE-MANIFEST for `cargo locate-project'."
       (should (equal (cargo-transient--feature-choices)
                      '("async" "default" "serde"))))))
 
+(ert-deftest cargo-transient-tests-arguments-reader-initial-input ()
+  "The current arguments are offered for editing, not used as choices."
+  (cl-letf (((symbol-function 'completing-read-multiple)
+             (lambda (&rest args) args)))
+    (let ((reader (oref (get 'cargo-transient--arg-arguments 'transient--suffix)
+                        reader)))
+      (should (equal (funcall reader "Arguments: " "a,b" 'history)
+                     '("Arguments: " nil nil nil "a,b" history))))))
+
 (provide 'cargo-transient-tests)
 
 ;;; cargo-transient-tests.el ends here
