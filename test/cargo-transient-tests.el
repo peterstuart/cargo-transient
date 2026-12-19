@@ -74,6 +74,36 @@ and CRATE-MANIFEST for `cargo locate-project'."
       (should (equal cargo-transient-tests--last-command
                      "(cd /project/crates/sast-engine/src/ && cargo build )")))))
 
+(ert-deftest cargo-transient-tests-commands-outside-transient ()
+  "Commands called outside of a transient use its saved arguments, if any."
+  (pcase-dolist (`(,command ,prefix ,cargo-command)
+                 '((cargo-transient-build cargo-transient--prefix-build "build")
+                   (cargo-transient-check cargo-transient--prefix-check "check")
+                   (cargo-transient-clean cargo-transient--prefix-clean "clean")
+                   (cargo-transient-clippy cargo-transient--prefix-clippy "clippy")
+                   (cargo-transient-clippy-fix cargo-transient--prefix-clippy
+                                               "clippy --fix")
+                   (cargo-transient-clippy-fix-all
+                    cargo-transient--prefix-clippy
+                    "clippy --fix --allow-dirty --allow-staged")
+                   (cargo-transient-doc cargo-transient--prefix-doc "doc")
+                   (cargo-transient-doc-open cargo-transient--prefix-doc "doc --open")
+                   (cargo-transient-run cargo-transient--prefix-run "run")
+                   (cargo-transient-test cargo-transient--prefix-test "test")))
+    (let ((default-directory "/project/")
+          (transient-current-command nil))
+      (cargo-transient-tests--with-mocked-cargo
+          "/project/Cargo.toml\n" "/project/Cargo.toml\n"
+        (let ((transient-values nil))
+          (call-interactively command)
+          (should (equal cargo-transient-tests--last-command
+                         (format "(cd /project/ && cargo %s )" cargo-command))))
+        (let ((transient-values `((,prefix "--offline"))))
+          (call-interactively command)
+          (should (equal cargo-transient-tests--last-command
+                         (format "(cd /project/ && cargo %s --offline)"
+                                 cargo-command))))))))
+
 (provide 'cargo-transient-tests)
 
 ;;; cargo-transient-tests.el ends here
