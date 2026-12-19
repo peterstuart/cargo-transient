@@ -383,7 +383,8 @@ multi-crate workspace can fail with \"Failed to find targets\"."
   :class 'transient-option
   :key "-b"
   :argument "--bin="
-  :reader (cargo-transient--completing-read #'cargo-transient--target-choices))
+  :reader (cargo-transient--completing-read
+           (lambda () (cargo-transient--target-choices "bin"))))
 
 (transient-define-argument cargo-transient--arg-bins ()
   :description "All binary targets"
@@ -400,7 +401,9 @@ multi-crate workspace can fail with \"Failed to find targets\"."
   :class 'transient-option
   :multi-value 'repeat
   :key "-e"
-  :argument "--example=")
+  :argument "--example="
+  :reader (cargo-transient--completing-read-multiple
+           (lambda () (cargo-transient--target-choices "example"))))
 
 (transient-define-argument cargo-transient--arg-examples ()
   :description "All examples"
@@ -417,7 +420,9 @@ multi-crate workspace can fail with \"Failed to find targets\"."
   :class 'transient-option
   :multi-value 'repeat
   :key "-t"
-  :argument "--test=")
+  :argument "--test="
+  :reader (cargo-transient--completing-read-multiple
+           (lambda () (cargo-transient--target-choices "test"))))
 
 (transient-define-argument cargo-transient--arg-tests ()
   :description "All tests"
@@ -570,22 +575,25 @@ saved or default arguments for PREFIX."
   "Return the targets from the given PACKAGE."
   (append (cdr (assoc 'targets package)) nil))
 
-(defun cargo-transient--target-is-bin (target)
-  "Return t if TARGET is a binary target."
-  (equal (cdr (assoc 'kind target)) ["bin"]))
+(defun cargo-transient--target-is-kind (target kind)
+  "Return t if TARGET is a target of KIND, e.g. \"bin\"."
+  (equal (cdr (assoc 'kind target)) (vector kind)))
 
 (defun cargo-transient--target-name (target)
   "Return the name of TARGET."
   (cdr (assoc 'name target)))
 
-(defun cargo-transient--target-choices ()
-  "Return a sorted list of target names for the current project."
+(defun cargo-transient--target-choices (kind)
+  "Return a sorted list of names of KIND targets for the current project.
+KIND is a string, e.g. \"bin\", \"example\" or \"test\"."
   (condition-case err
-      (let* ((metadata    (cargo-transient--metadata))
-             (packages    (cargo-transient--packages-from-metadata metadata))
-             (targets     (mapcan #'cargo-transient--targets-from-package packages))
-             (bin-targets (seq-filter #'cargo-transient--target-is-bin targets)))
-        (sort (delete-dups (mapcar #'cargo-transient--target-name bin-targets)) #'string<))
+      (let* ((metadata (cargo-transient--metadata))
+             (packages (cargo-transient--packages-from-metadata metadata))
+             (targets  (cl-remove-if-not
+                        (lambda (target) (cargo-transient--target-is-kind target kind))
+                        (mapcan #'cargo-transient--targets-from-package packages)))
+             (names    (mapcar #'cargo-transient--target-name targets)))
+        (sort (delete-dups names) #'string<))
     (error
      (message "Error reading targets from metadata: %s" err)
      '())))

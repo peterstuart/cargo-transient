@@ -160,6 +160,30 @@ and CRATE-MANIFEST for `cargo locate-project'."
     (should (equal (cargo-transient--feature-choices)
                    '("async" "default" "serde")))))
 
+(ert-deftest cargo-transient-tests-target-arguments-complete ()
+  "The bin, example and test arguments each offer targets of their own kind."
+  (cl-letf (((symbol-function 'shell-command-to-string)
+             (lambda (_) cargo-transient-tests--metadata-json))
+            ((symbol-function 'completing-read)
+             (lambda (_prompt collection &rest _) collection))
+            ((symbol-function 'completing-read-multiple)
+             (lambda (_prompt collection &rest _) collection)))
+    (pcase-dolist (`(,argument ,choices)
+                   '((cargo-transient--arg-bin ("alpha" "zeta"))
+                     (cargo-transient--arg-example ("demo"))
+                     (cargo-transient--arg-test ("integration"))))
+      (let ((reader (oref (get argument 'transient--suffix) reader)))
+        (should (functionp reader))
+        (should (equal (funcall reader "Prompt: " nil nil) choices))))))
+
+(ert-deftest cargo-transient-tests-target-choices ()
+  "Target choices are sorted, unique and limited to the given kind."
+  (cl-letf (((symbol-function 'shell-command-to-string)
+             (lambda (_) cargo-transient-tests--metadata-json)))
+    (should (equal (cargo-transient--target-choices "bin") '("alpha" "zeta")))
+    (should (equal (cargo-transient--target-choices "example") '("demo")))
+    (should (equal (cargo-transient--target-choices "test") '("integration")))))
+
 (provide 'cargo-transient-tests)
 
 ;;; cargo-transient-tests.el ends here
