@@ -213,14 +213,22 @@ and CRATE-MANIFEST for `cargo locate-project'."
       (should (equal (cargo-transient--feature-choices)
                      '("async" "default" "serde"))))))
 
-(ert-deftest cargo-transient-tests-arguments-reader-initial-input ()
+(ert-deftest cargo-transient-tests-arguments-initial-input ()
   "The current arguments are offered for editing, not used as choices."
-  (cl-letf (((symbol-function 'completing-read-multiple)
-             (lambda (&rest args) args)))
-    (let ((reader (oref (get 'cargo-transient--arg-arguments 'transient--suffix)
-                        reader)))
-      (should (equal (funcall reader "Arguments: " "a,b" 'history)
-                     '("Arguments: " nil nil nil "a,b" history))))))
+  (let ((argument (clone (get 'cargo-transient--arg-arguments 'transient--suffix)))
+        (transient-history nil)
+        ;; Emacs 31 always does this if there's a current value.
+        (transient-read-with-initial-input t))
+    (oset argument value '("a" "b"))
+    (cl-letf (((get 'cargo-transient--arg-arguments 'transient--suffix) argument)
+              ((symbol-function 'completing-read-multiple)
+               (lambda (_prompt table &optional _predicate _require-match
+                                initial-input &rest _)
+                 (should-not table)
+                 (should (equal initial-input "a,b"))
+                 '("c"))))
+      (should (equal (transient-infix-read 'cargo-transient--arg-arguments)
+                     '("c"))))))
 
 (ert-deftest cargo-transient-tests-args-puts-trailing-arguments-last ()
   "Arguments after `--' come last, whatever order transient returns."

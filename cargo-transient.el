@@ -472,8 +472,6 @@ multi-crate workspace can fail with \"Failed to find targets\"."
   :key "--"
   :argument "--"
   :prompt "Arguments: "
-  ;; There are no choices to offer, since the arguments could be anything.
-  :reader (cargo-transient--completing-read-multiple #'ignore)
   :multi-value 'rest)
 
 ;; Private Functions
