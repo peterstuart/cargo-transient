@@ -8,6 +8,7 @@
 
 (require 'cl-lib)
 (require 'ert)
+(require 'json)
 (require 'transient)
 (require 'cargo-transient)
 
@@ -183,6 +184,17 @@ and CRATE-MANIFEST for `cargo locate-project'."
     (should (equal (cargo-transient--target-choices "bin") '("alpha" "zeta")))
     (should (equal (cargo-transient--target-choices "example") '("demo")))
     (should (equal (cargo-transient--target-choices "test") '("integration")))))
+
+(ert-deftest cargo-transient-tests-metadata-ignores-json-options ()
+  "Metadata is parsed the same way whatever the user's json.el options."
+  (cl-letf (((symbol-function 'shell-command-to-string)
+             (lambda (_) cargo-transient-tests--metadata-json)))
+    (let ((json-object-type 'hash-table)
+          (json-array-type 'list)
+          (json-key-type 'string))
+      (should (equal (cargo-transient--target-choices "bin") '("alpha" "zeta")))
+      (should (equal (cargo-transient--feature-choices)
+                     '("async" "default" "serde"))))))
 
 (provide 'cargo-transient-tests)
 
