@@ -104,6 +104,17 @@ and CRATE-MANIFEST for `cargo locate-project'."
                          (format "(cd /project/ && cargo %s --offline)"
                                  cargo-command))))))))
 
+(ert-deftest cargo-transient-tests-metadata-ignores-stderr ()
+  "Warnings printed by Cargo don't prevent metadata from being parsed."
+  (skip-unless (not (eq system-type 'windows-nt)))
+  (let* ((default-directory temporary-file-directory)
+         (script (make-temp-file "cargo-transient-tests-" nil ".sh"
+                                 "echo 'warning: unused key' >&2\necho '{\"packages\": []}'\n"))
+         (cargo-transient-cargo-path (format "sh %s" (shell-quote-argument script))))
+    (unwind-protect
+        (should (equal (cargo-transient--metadata) '((packages . []))))
+      (delete-file script))))
+
 (provide 'cargo-transient-tests)
 
 ;;; cargo-transient-tests.el ends here
