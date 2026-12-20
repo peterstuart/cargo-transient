@@ -595,19 +595,19 @@ saved or default arguments for PREFIX."
 
 (defun cargo-transient--packages-from-metadata (metadata)
   "Return the packages from the given METADATA."
-  (cdr (assoc 'packages metadata)))
+  (alist-get 'packages metadata))
 
 (defun cargo-transient--targets-from-package (package)
   "Return the targets from the given PACKAGE."
-  (append (cdr (assoc 'targets package)) nil))
+  (append (alist-get 'targets package) nil))
 
 (defun cargo-transient--target-kind-p (target kind)
   "Return non-nil if TARGET is a target of KIND, e.g. \"bin\"."
-  (equal (cdr (assoc 'kind target)) (vector kind)))
+  (equal (alist-get 'kind target) (vector kind)))
 
 (defun cargo-transient--target-name (target)
   "Return the name of TARGET."
-  (cdr (assoc 'name target)))
+  (alist-get 'name target))
 
 (defun cargo-transient--target-choices (kind)
   "Return a sorted list of names of KIND targets for the current project.
@@ -626,7 +626,7 @@ KIND is a string, e.g. \"bin\", \"example\" or \"test\"."
 
 (defun cargo-transient--features-from-package (package)
   "Return the features from the given PACKAGE."
-  (let ((features (append (cdr (assoc 'features package)) nil)))
+  (let ((features (append (alist-get 'features package) nil)))
     (mapcar (lambda (feature) (symbol-name (car feature))) features)))
 
 (defun cargo-transient--feature-choices ()
