@@ -61,7 +61,7 @@
 (require 'subr-x)
 (require 'transient)
 
-;; Customize
+;;; Customize
 
 (defgroup cargo-transient nil
   "A transient for cargo."
@@ -88,7 +88,7 @@ It is equivalent to `project-compilation-buffer-name-function'."
   :group 'cargo-transient
   :type 'string)
 
-;; Utils
+;;; Utils
 
 (defun cargo-transient--completing-read (generate-collection)
   "Return a function which will read a string using `completing-read'.
@@ -105,7 +105,7 @@ function which returns a list of strings."
   (lambda (prompt initial-input history)
     (completing-read-multiple prompt (funcall generate-collection) nil nil initial-input history)))
 
-;; Classes
+;;; Classes
 
 (defclass cargo-transient--positional-option (transient-option)
   ((argument-regexp :initform "\\`\\([^-].*\\)"))
@@ -113,7 +113,7 @@ function which returns a list of strings."
 Its `argument' is empty, which would otherwise match every argument when
 restoring a saved value, so only match those that aren't flags.")
 
-;; Transients
+;;; Transients
 
 ;;;###autoload (autoload 'cargo-transient "cargo-transient" nil t)
 (transient-define-prefix cargo-transient ()
@@ -385,7 +385,7 @@ multi-crate workspace can fail with \"Failed to find targets\"."
          (command (read-shell-command prompt (format "%s " cargo-transient-cargo-path))))
     (async-shell-command command)))
 
-;; Target Selection
+;;; Target Selection
 
 (transient-define-argument cargo-transient--arg-all-targets ()
   :description "All targets"
@@ -443,7 +443,7 @@ multi-crate workspace can fail with \"Failed to find targets\"."
   :key "-T"
   :argument "--tests")
 
-;; Feature Selection
+;;; Feature Selection
 
 (transient-define-argument cargo-transient--arg-features ()
   :description "Features"
@@ -463,21 +463,21 @@ multi-crate workspace can fail with \"Failed to find targets\"."
   :key "-g"
   :argument "--no-default-features")
 
-;; Compilation Options
+;;; Compilation Options
 
 (transient-define-argument cargo-transient--arg-release ()
   :description "Release mode, with optimizations"
   :shortarg "-r"
   :argument "--release")
 
-;; Manifest Options
+;;; Manifest Options
 
 (transient-define-argument cargo-transient--arg-offline ()
   :description "Without accessing the network"
   :key "-u"
   :argument "--offline")
 
-;; Arguments
+;;; Arguments
 
 (transient-define-argument cargo-transient--arg-arguments ()
   :description "Arguments"
@@ -487,7 +487,7 @@ multi-crate workspace can fail with \"Failed to find targets\"."
   :prompt "Arguments: "
   :multi-value 'rest)
 
-;; Private Functions
+;;; Private Functions
 
 (defconst cargo-transient--post-args
   '("--nocapture")
