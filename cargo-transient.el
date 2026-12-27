@@ -38,6 +38,7 @@
 ;; - clippy
 ;; - doc
 ;; - fmt
+;; - nextest
 ;; - run
 ;; - test
 
@@ -125,6 +126,7 @@ restoring a saved value, so only match those that aren't flags.")
    ("f" "Format" cargo-transient-fmt)
    ("k" "Clean" cargo-transient--prefix-clean)
    ("l" "Clippy" cargo-transient--prefix-clippy)
+   ("n" "Nextest" cargo-transient--prefix-nextest)
    ("r" "Run" cargo-transient--prefix-run)
    ("t" "Test" cargo-transient--prefix-test)
    ("!" "Command" cargo-transient-command)])
@@ -304,6 +306,78 @@ multi-crate workspace can fail with \"Failed to find targets\"."
   (interactive)
   (let ((default-directory (cargo-transient--crate-root)))
     (cargo-transient--exec "fmt")))
+
+(transient-define-prefix cargo-transient--prefix-nextest ()
+  "Run `cargo nextest run'."
+  ["Nextest Options"
+   (cargo-transient--arg-test-test-name)
+   (cargo-transient--arg-nextest-filterset)
+   (cargo-transient--arg-nextest-run-ignored)
+   (cargo-transient--arg-nextest-retries)
+   (cargo-transient--arg-nextest-profile)
+   ("-x"
+    "Don't capture output, and run tests serially"
+    "--no-capture")
+   ("-c"
+    "Compile, but don't run tests"
+    "--no-run")
+   ("-a"
+    "Run all tests regardless of failure"
+    "--no-fail-fast")]
+  ["Target Selection"
+   (cargo-transient--arg-bin)
+   (cargo-transient--arg-bins)
+   (cargo-transient--arg-example)
+   (cargo-transient--arg-examples)
+   (cargo-transient--arg-lib)
+   (cargo-transient--arg-test)
+   (cargo-transient--arg-tests)]
+  ["Feature Selection"
+   (cargo-transient--arg-features)
+   (cargo-transient--arg-all-features)
+   (cargo-transient--arg-no-default-features)]
+  ["Compilation Options"
+   (cargo-transient--arg-release)]
+  ["Manifest Options"
+   (cargo-transient--arg-offline)]
+  ["Actions"
+   ("n" "Nextest" cargo-transient-nextest)])
+
+;;;###autoload
+(defun cargo-transient-nextest (&rest args)
+  "Run `cargo nextest run' with the provided ARGS.
+This requires cargo-nextest, which is available at
+<https://nexte.st/>."
+  (interactive (cargo-transient--args 'cargo-transient--prefix-nextest))
+  ;; By default, nextest shows a progress bar if it's run in a terminal,
+  ;; which hides the results or garbles them in a compilation buffer.
+  (cargo-transient--exec "nextest run --show-progress=counter" args))
+
+(transient-define-argument cargo-transient--arg-nextest-filterset ()
+  :description "Only run tests matching this filterset"
+  :class 'transient-option
+  :key "-s"
+  :argument "--filterset=")
+
+(transient-define-argument cargo-transient--arg-nextest-run-ignored ()
+  :description "Run ignored tests"
+  :class 'transient-option
+  :key "-i"
+  :argument "--run-ignored="
+  :choices '("only" "all"))
+
+(transient-define-argument cargo-transient--arg-nextest-retries ()
+  :description "Number of retries for failing tests"
+  :class 'transient-option
+  :key "-R"
+  :argument "--retries="
+  :reader #'transient-read-number-N0)
+
+(transient-define-argument cargo-transient--arg-nextest-profile ()
+  :description "Nextest profile (not a Cargo profile)"
+  :class 'transient-option
+  :key "-p"
+  :argument "--profile=")
 
 (transient-define-prefix cargo-transient--prefix-run ()
   "Run `cargo run'."
