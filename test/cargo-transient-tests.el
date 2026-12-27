@@ -125,6 +125,8 @@ Ignore any arguments and levels which were set or saved by the user."
                     "clippy --fix --allow-dirty --allow-staged")
                    (cargo-transient-doc cargo-transient--prefix-doc "doc")
                    (cargo-transient-doc-open cargo-transient--prefix-doc "doc --open")
+                   (cargo-transient-nextest cargo-transient--prefix-nextest
+                                            "nextest run --show-progress=counter")
                    (cargo-transient-run cargo-transient--prefix-run "run")
                    (cargo-transient-test cargo-transient--prefix-test "test")))
     (let ((default-directory "/project/"))
@@ -379,6 +381,22 @@ Ignore any arguments and levels which were set or saved by the user."
         (call-interactively #'cargo-transient-test))
       (should (equal cargo-transient-tests--last-command
                      "(cd /project/ && cargo test --release -- --nocapture)")))))
+
+(ert-deftest cargo-transient-tests-nextest-saved-arguments ()
+  "Nextest's arguments are passed to it directly, not after `--'."
+  (let ((default-directory "/project/"))
+    (dolist (argument '("some_test" "--filterset=test(a) + test(b)"
+                        "--run-ignored=all" "--retries=2" "--profile=ci"
+                        "--no-capture" "--no-run" "--no-fail-fast"))
+      (cargo-transient-tests--with-mocked-cargo
+          "/project/Cargo.toml\n" "/project/Cargo.toml\n"
+        (cargo-transient-tests--with-saved-arguments
+            'cargo-transient--prefix-nextest (list argument)
+          (call-interactively #'cargo-transient-nextest))
+        (should (equal cargo-transient-tests--last-command
+                       (format (concat "(cd /project/ && cargo nextest run "
+                                       "--show-progress=counter %s)")
+                               (shell-quote-argument argument))))))))
 
 (provide 'cargo-transient-tests)
 
